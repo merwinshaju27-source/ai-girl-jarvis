@@ -1,345 +1,232 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ml">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Girl Jarvis</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #0b1020;
-      color: #e8eefc;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #f3f4f6;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px;
+      height: 100vh;
+    }
+    header {
+      padding: 14px 18px;
+      background: #171a23;
+      border-bottom: 1px solid #262b38;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
-    .stage {
-      position: relative;
-      width: min(360px, 92vw);
-      aspect-ratio: 9 / 16;
-      border-radius: 20px;
-      overflow: hidden;
-      background: repeating-conic-gradient(#1b2238 0% 25%, #111626 0% 50%) 50% / 24px 24px;
-      border: 1px solid rgba(120, 180, 255, 0.25);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      transition: filter 0.25s ease, transform 0.25s ease;
+    .user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #fff;
     }
-    canvas.photo-idle {
-      animation: breathe 3.6s ease-in-out infinite;
+    .bot {
+      align-self: flex-start;
+      background: #1f2430;
+      border: 1px solid #2e3546;
     }
-    canvas.talking {
-      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.95));
-      transform: scale(1.02);
+    .error {
+      align-self: flex-start;
+      background: #3b161b;
+      border: 1px solid #991b1b;
+      color: #fecaca;
     }
-    @keyframes breathe {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-6px) scale(1.012); }
-    }
-    .badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(10, 15, 30, 0.72);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .panel {
-      width: min(460px, 96vw);
-      background: rgba(20, 28, 48, 0.92);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 12px;
+    .input-bar {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      padding: 12px;
+      background: #171a23;
+      border-top: 1px solid #262b38;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
     input, button {
       border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.16);
+      border: 1px solid #303748;
       padding: 10px 12px;
       font-size: 14px;
     }
     input {
       flex: 1;
-      min-width: 180px;
-      background: #0d1324;
+      background: #0f1117;
       color: #fff;
     }
     button {
       background: #2563eb;
       color: #fff;
+      border: none;
       font-weight: 600;
       cursor: pointer;
     }
-    button.secondary { background: #1e293b; }
-    .reply {
-      background: #0d1324;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 14px;
-      min-height: 46px;
-      line-height: 1.45;
+    details.key-box {
+      background: #141720;
+      border-top: 1px solid #262b38;
+      padding: 10px 14px;
     }
-    details { font-size: 12px; color: #cbd5e1; }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    .key-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    #keyStatus {
+      font-size: 12px;
+      margin-top: 6px;
+      color: #9ca3af;
+    }
   </style>
 </head>
 <body>
-  <div class="stage">
-    <div class="badge" id="statusBadge">Dress 1 · Ready</div>
-    <canvas id="avatarCanvas" width="720" height="1280" class="photo-idle"></canvas>
+  <header>AI Girl Jarvis</header>
+
+  <div id="chat">
+    <div class="msg bot">നമസ്കാരം! താഴത്തെ Gemini API Key ബോക്സിൽ കീ സേവ് ചെയ്ത് ചോദ്യം ചോദിക്കൂ.</div>
   </div>
 
-  <div class="panel">
-    <div class="reply" id="replyBox">Namaskaram! Dress maattaan "dress 1" / "dress 2" enn parayuka, allel chodyam chodikkuka.</div>
+  <form class="input-bar" id="chatForm">
+    <input id="promptInput" type="text" placeholder="എന്തെങ്കിലും ചോദിക്കൂ..." autocomplete="off" required />
+    <button type="submit">Send</button>
+  </form>
 
-    <div class="row">
-      <input id="promptInput" placeholder="Malayalam-il chodikkuka (e.g. dress 2 idu)..." />
-      <button id="sendBtn">Send</button>
-      <button class="secondary" id="micBtn">🎤 Mic</button>
+  <details class="key-box" open>
+    <summary>Gemini API Key (nalla arivulla Malayalam reply-kku)</summary>
+    <div class="key-row">
+      <input id="apiKeyInput" type="password" placeholder="AIza... കീ ഇവിടെ പേസ്റ്റ് ചെയ്യുക" autocomplete="off" />
+      <button type="button" id="saveKeyBtn">Save</button>
+      <button type="button" id="clearKeyBtn">Clear</button>
     </div>
-
-    <div class="row">
-      <button class="secondary" onclick="setOutfit('dress1')">Dress 1</button>
-      <button class="secondary" onclick="setOutfit('dress2')">Dress 2</button>
-      <button class="secondary" onclick="toggleBg()">BG Toggle</button>
-    </div>
-
-    <details>
-      <summary>Gemini API Key (Optional — nalla arivulla Malayalam reply-kku)</summary>
-      <div class="row" style="margin-top:8px;">
-        <input id="apiKeyInput" type="password" placeholder="AIza... (phone-il local storage-il maathram)" />
-        <button class="secondary" id="saveKeyBtn">Save</button>
-      </div>
-    </details>
-  </div>
-
-  <video id="vid" playsinline muted loop crossorigin="anonymous" style="display:none;"></video>
+    <div id="keyStatus">Key save ആയിട്ടില്ല.</div>
+  </details>
 
   <script>
-    // Change photo extension to .png if your uploaded photos are PNG
-    const OUTFITS = {
-      dress1: {
-        label: "Dress 1",
-        photo: "./dress1.jpg",
-        idleVideo: "./dress1_idle.mp4",
-        talkVideo: "./dress1_talk.mp4"
-      },
-      dress2: {
-        label: "Dress 2",
-        photo: "./dress2.jpg",
-        idleVideo: "./dress2_idle.mp4",
-        talkVideo: "./dress2_talk.mp4"
+    const STORAGE_KEY = "gemini_api_key_jarvis";
+    const chatEl = document.getElementById("chat");
+    const formEl = document.getElementById("chatForm");
+    const promptEl = document.getElementById("promptInput");
+    const apiKeyEl = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const clearKeyBtn = document.getElementById("clearKeyBtn");
+    const keyStatusEl = document.getElementById("keyStatus");
+
+    function addMsg(text, cls = "bot") {
+      const div = document.createElement("div");
+      div.className = `msg ${cls}`;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    function updateStatus() {
+      const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (saved) {
+        apiKeyEl.value = saved;
+        keyStatusEl.textContent = `Key save ആയിട്ടുണ്ട് (${saved.slice(0, 6)}...${saved.slice(-4)})`;
+      } else {
+        keyStatusEl.textContent = "Key save ആയിട്ടില്ല.";
       }
-    };
-
-    const canvas = document.getElementById("avatarCanvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const off = document.createElement("canvas");
-    off.width = canvas.width;
-    off.height = canvas.height;
-    const octx = off.getContext("2d", { willReadFrequently: true });
-    const vid = document.getElementById("vid");
-
-    let currentOutfit = "dress1";
-    let isTalking = false;
-    let videoReady = false;
-    let showChecker = true;
-    const imgCache = {};
-    let currentPhoto = null;
-
-    const savedKey = localStorage.getItem("gemini_key") || "";
-    document.getElementById("apiKeyInput").value = savedKey;
-
-    document.getElementById("saveKeyBtn").onclick = () => {
-      localStorage.setItem("gemini_key", document.getElementById("apiKeyInput").value.trim());
-      alert("Saved on this phone only.");
-    };
-
-    function toggleBg() {
-      showChecker = !showChecker;
-      document.querySelector(".stage").style.background = showChecker
-        ? "repeating-conic-gradient(#1b2238 0% 25%, #111626 0% 50%) 50% / 24px 24px"
-        : "#05070f";
     }
 
-    function loadPhoto(key) {
-      return new Promise((resolve) => {
-        if (imgCache[key]) return resolve(imgCache[key]);
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => { imgCache[key] = img; resolve(img); };
-        img.onerror = () => resolve(null);
-        img.src = OUTFITS[key].photo + "?v=" + Date.now();
-      });
-    }
+    saveKeyBtn.addEventListener("click", () => {
+      const cleanKey = apiKeyEl.value.trim();
+      if (!cleanKey) {
+        keyStatusEl.textContent = "ശരിയായ API key പേസ്റ്റ് ചെയ്യുക.";
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, cleanKey);
+      updateStatus();
+      addMsg("API Key സേവ് ചെയ്തു.", "bot");
+    });
 
-    function drawChromaSource(source, sw, sh) {
-      if (!source || !sw || !sh) return;
-      octx.clearRect(0, 0, off.width, off.height);
-      const scale = Math.max(off.width / sw, off.height / sh);
-      const w = sw * scale;
-      const h = sh * scale;
-      const x = (off.width - w) / 2;
-      const y = (off.height - h) / 2;
-      octx.drawImage(source, x, y, w, h);
+    clearKeyBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      apiKeyEl.value = "";
+      updateStatus();
+    });
 
-      const frame = octx.getImageData(0, 0, off.width, off.height);
-      const d = frame.data;
+    async function callGemini(apiKey, prompt) {
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      let lastError = "";
 
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2];
-        if (g > 115 && g - r > 35 && g - b > 25) {
-          const spill = Math.min(1, (g - Math.max(r, b)) / 90);
-          d[i + 3] = Math.round((1 - spill) * 255);
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "You are AI Girl Jarvis. Reply clearly and helpfully in Malayalam." }]
+            },
+            contents: [
+              { role: "user", parts: [{ text: prompt }] }
+            ]
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const reply = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("")
+            .trim();
+          if (reply) return reply;
+          lastError = `${model}: Empty response`;
+        } else {
+          lastError = `${model} (${res.status}): ${data?.error?.message || "Request failed"}`;
         }
       }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.putImageData(frame, 0, 0);
+      throw new Error(lastError || "Marupadi kittiyilla.");
     }
 
-    async function switchVideoMode() {
-      const cfg = OUTFITS[currentOutfit];
-      const src = isTalking ? cfg.talkVideo : cfg.idleVideo;
-      videoReady = false;
-      vid.src = src + "?v=" + Date.now();
-      try {
-        await vid.play();
-      } catch (e) {
-        videoReady = false;
-      }
-    }
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = promptEl.value.trim();
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || apiKeyEl.value || "").trim();
 
-    vid.oncanplay = () => { videoReady = true; };
-    vid.onerror = () => { videoReady = false; };
-
-    async function setOutfit(key) {
-      if (!OUTFITS[key]) return;
-      currentOutfit = key;
-      document.getElementById("statusBadge").textContent = `${OUTFITS[key].label} · Loading...`;
-      currentPhoto = await loadPhoto(key);
-      await switchVideoMode();
-      document.getElementById("statusBadge").textContent = `${OUTFITS[key].label} · Ready`;
-    }
-
-    function loop() {
-      if (videoReady && vid.readyState >= 2 && !vid.paused) {
-        canvas.classList.remove("photo-idle");
-        drawChromaSource(vid, vid.videoWidth, vid.videoHeight);
-      } else if (currentPhoto) {
-        canvas.classList.add("photo-idle");
-        drawChromaSource(currentPhoto, currentPhoto.naturalWidth, currentPhoto.naturalHeight);
-      }
-      requestAnimationFrame(loop);
-    }
-
-    function speakMalayalam(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ml-IN";
-      u.onstart = async () => {
-        isTalking = true;
-        canvas.classList.add("talking");
-        await switchVideoMode();
-      };
-      u.onend = async () => {
-        isTalking = false;
-        canvas.classList.remove("talking");
-        await switchVideoMode();
-      };
-      u.onerror = async () => {
-        isTalking = false;
-        canvas.classList.remove("talking");
-        await switchVideoMode();
-      };
-      window.speechSynthesis.speak(u);
-    }
-
-    async function askAI(text) {
-      const lower = text.toLowerCase();
-      if (lower.includes("dress 2") || lower.includes("rand") || lower.includes("white")) {
-        await setOutfit("dress2");
-      } else if (lower.includes("dress 1") || lower.includes("onnu") || lower.includes("maroon")) {
-        await setOutfit("dress1");
-      }
-
-      const key = localStorage.getItem("gemini_key") || document.getElementById("apiKeyInput").value.trim();
-      const replyBox = document.getElementById("replyBox");
-
-      if (!key) {
-        const msg = `Sheri, ${OUTFITS[currentOutfit].label} ready aayi!`;
-        replyBox.textContent = msg;
-        speakMalayalam(msg);
+      if (!prompt) return;
+      if (!apiKey) {
+        addMsg("ആദ്യം താഴെ Gemini API Key പേസ്റ്റ് ചെയ്ത് Save ചെയ്യുക.", "error");
         return;
       }
 
-      replyBox.textContent = "Aalochikkunnu...";
+      addMsg(prompt, "user");
+      promptEl.value = "";
+      const thinkingMsg = addMsg("ചിന്തിക്കുന്നു...", "bot");
+
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `You are AI Girl Jarvis, a smart Malayalam assistant.
-Rules:
-0. Answer EVERY question directly and accurately.
-1. Reply in natural, clear Malayalam (max 2 short sentences).
-2. If the user asks to change outfit, confirm which dress (${OUTFITS[currentOutfit].label}).
-3. If the speech looks garbled or unclear, politely ask to repeat in Malayalam.
-User (${currentOutfit}): ${text}`
-                }]
-              }]
-            })
-          }
-        );
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Marupadi kittiyilla.";
-        replyBox.textContent = reply;
-        speakMalayalam(reply);
-      } catch (e) {
-        replyBox.textContent = "Connection error vannu. Key/network check cheyyuka.";
+        const reply = await callGemini(apiKey, prompt);
+        thinkingMsg.textContent = reply;
+      } catch (err) {
+        thinkingMsg.className = "msg error";
+        thinkingMsg.textContent = `Error: ${err.message}`;
       }
-    }
+    });
 
-    document.getElementById("sendBtn").onclick = () => {
-      const val = document.getElementById("promptInput").value.trim();
-      if (!val) return;
-      document.getElementById("promptInput").value = "";
-      askAI(val);
-    };
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRec) {
-      const rec = new SpeechRec();
-      rec.lang = "ml-IN";
-      rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        document.getElementById("promptInput").value = spoken;
-        askAI(spoken);
-      };
-      document.getElementById("micBtn").onclick = () => rec.start();
-    } else {
-      document.getElementById("micBtn").onclick = () => alert("Ee browser-il mic support illa; text box use cheyyuka.");
-    }
-
-    setOutfit("dress1").then(() => requestAnimationFrame(loop));
+    updateStatus();
   </script>
 </body>
 </html>
