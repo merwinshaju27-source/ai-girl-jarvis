@@ -115,7 +115,7 @@
   <details class="key-box" open>
     <summary>Gemini API Key (nalla arivulla Malayalam reply-kku)</summary>
     <div class="key-row">
-      <input id="apiKeyInput" type="password" placeholder="AIza... കീ ഇവിടെ പേസ്റ്റ് ചെയ്യുക" autocomplete="off" />
+      <input id="apiKeyInput" type="password" placeholder="കീ ഇവിടെ പേസ്റ്റ് ചെയ്യുക" autocomplete="off" />
       <button type="button" id="saveKeyBtn">Save</button>
       <button type="button" id="clearKeyBtn">Clear</button>
     </div>
@@ -169,7 +169,7 @@
     });
 
     async function callGemini(apiKey, prompt) {
-      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
       let lastError = "";
 
       for (const model of models) {
@@ -179,7 +179,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "You are AI Girl Jarvis. Reply clearly and helpfully in Malayalam." }]
+              parts: [{ text: "You are AI Girl Jarvis. Reply clearly, warmly, and helpfully in Malayalam." }]
             },
             contents: [
               { role: "user", parts: [{ text: prompt }] }
