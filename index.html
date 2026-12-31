@@ -6,628 +6,312 @@
   <title>AI Girl Jarvis</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100dvh;
-      overflow: hidden;
-      background: #0b0f19;
-      color: #f3f4f6;
-    }
-    body.overlay-mode {
-      background: transparent;
-    }
-    body {
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      padding: 10px 14px;
-      background: #131926;
-      border-bottom: 1px solid #232c40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      z-index: 20;
-    }
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22d3ee;
-      box-shadow: 0 0 8px #22d3ee;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .icon-btn {
-      background: #1e273a;
-      color: #e5e7eb;
-      border: 1px solid #2e3b55;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .dress-bar {
-      display: flex;
-      gap: 6px;
-      padding: 8px 12px;
-      background: #101522;
-      border-bottom: 1px solid #1f293d;
-      overflow-x: auto;
-      white-space: nowrap;
-      z-index: 20;
-    }
+    html, body { margin: 0; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #0b0f19; color: #f3f4f6; }
+    body.overlay-mode { background: transparent; }
+    body { display: flex; flex-direction: column; }
+    header { flex-shrink: 0; padding: 10px 14px; background: #131926; border-bottom: 1px solid #232c40; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 20; }
+    .title-wrap { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { background: #1e273a; color: #e5e7eb; border: 1px solid #2e3b55; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+    .dress-bar { flex-shrink: 0; display: flex; gap: 6px; padding: 8px 12px; background: #101522; border-bottom: 1px solid #1f293d; overflow-x: auto; white-space: nowrap; z-index: 20; }
     .dress-bar::-webkit-scrollbar { display: none; }
-    .dress-chip {
-      background: #1a2234;
-      color: #cbd5e1;
-      border: 1px solid #2d3b54;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .dress-chip.active {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #fff;
-      font-weight: 600;
-    }
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 14px 180px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .msg {
-      max-width: 78%;
-      padding: 10px 13px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .user {
-      align-self: flex-end;
-      background: #2563eb;
-      color: #fff;
-    }
-    .bot {
-      align-self: flex-start;
-      background: #1a2130;
-      border: 1px solid #2b364d;
-    }
-    .error {
-      align-self: flex-start;
-      background: #3b161b;
-      border: 1px solid #991b1b;
-      color: #fecaca;
-    }
+    .dress-chip { background: #1a2234; color: #cbd5e1; border: 1px solid #2d3b54; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+    .dress-chip.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    #chat { flex: 1; overflow-y: auto; padding: 14px 14px 180px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 78%; padding: 10px 13px; border-radius: 14px; line-height: 1.5; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .user { align-self: flex-end; background: #2563eb; color: #fff; }
+    .bot { align-self: flex-start; background: #1a2130; border: 1px solid #2b364d; }
+    .error { align-self: flex-start; background: #3b161b; border: 1px solid #991b1b; color: #fecaca; }
+    #avatarWrap { position: fixed; right: 8px; bottom: 120px; height: 31dvh; width: 44vw; max-width: 240px; max-height: 340px; z-index: 30; touch-action: none; user-select: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: grab; }
+    #avatarStage { position: relative; width: 100%; height: calc(100% - 22px); display: flex; align-items: flex-end; justify-content: center; animation: idleBreath 3.6s ease-in-out infinite; transform-origin: bottom center; }
+    #avatarGlow { position: absolute; bottom: 6%; width: 78%; height: 55%; border-radius: 50%; background: radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0) 70%); filter: blur(10px); z-index: 0; transition: all 0.25s ease; }
+    #avatarCanvas { position: relative; z-index: 1; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)); }
+    #avatarWrap.talking #avatarStage { animation: talkPulse 0.65s ease-in-out infinite; }
+    #avatarWrap.talking #avatarGlow { background: radial-gradient(circle, rgba(56,189,248,0.68) 0%, rgba(34,211,238,0) 75%); transform: scale(1.18); }
+    #avatarWrap.talking #avatarCanvas { filter: drop-shadow(0 0 12px rgba(56,189,248,0.85)); }
+    #avatarBadge { margin-top: 2px; padding: 2px 9px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 2; }
+    #avatarFallback { display: none; text-align: center; font-size: 11px; color: #fca5a5; background: rgba(59,22,27,0.92); border: 1px solid #991b1b; padding: 6px 8px; border-radius: 10px; z-index: 2; }
+    @keyframes idleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.014); } }
+    @keyframes talkPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
 
-    /* Floating Draggable AI Girl (~30% screen height) */
-    #avatarWrap {
-      position: fixed;
-      right: 8px;
-      bottom: 120px;
-      height: 31dvh;
-      width: 44vw;
-      max-width: 240px;
-      max-height: 340px;
-      z-index: 30;
-      touch-action: none;
-      user-select: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      pointer-events: auto;
-      cursor: grab;
-    }
-    #avatarWrap:active { cursor: grabbing; }
-    #avatarStage {
-      position: relative;
-      width: 100%;
-      height: calc(100% - 22px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      animation: idleBreath 3.6s ease-in-out infinite;
-      transform-origin: bottom center;
-    }
-    #avatarGlow {
-      position: absolute;
-      bottom: 6%;
-      width: 78%;
-      height: 55%;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0) 70%);
-      filter: blur(10px);
-      z-index: 0;
-      transition: all 0.25s ease;
-    }
-    #avatarCanvas {
-      position: relative;
-      z-index: 1;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-      transition: filter 0.2s ease;
-    }
-    #avatarWrap.talking #avatarStage {
-      animation: talkPulse 0.65s ease-in-out infinite;
-    }
-    #avatarWrap.talking #avatarGlow {
-      background: radial-gradient(circle, rgba(56,189,248,0.68) 0%, rgba(37,99,235,0.22) 50%, rgba(34,211,238,0) 75%);
-      transform: scale(1.18);
-    }
-    #avatarWrap.talking #avatarCanvas {
-      filter: drop-shadow(0 0 12px rgba(56,189,248,0.85));
-    }
-    #avatarBadge {
-      margin-top: 2px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-      font-size: 11px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      z-index: 2;
-    }
-    #avatarFallback {
-      display: none;
-      text-align: center;
-      font-size: 11px;
-      color: #fca5a5;
-      background: rgba(59, 22, 27, 0.88);
-      border: 1px solid #991b1b;
-      padding: 6px 8px;
-      border-radius: 10px;
-      z-index: 2;
-    }
-    @keyframes idleBreath {
-      0%, 100% { transform: translateY(0) scaleY(1); }
-      50% { transform: translateY(-3px) scaleY(1.014); }
-    }
-    @keyframes talkPulse {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1.03); }
-    }
-
-    /* Input Bar */
-    .input-bar {
-      display: flex;
-      gap: 6px;
-      padding: 10px 10px;
-      background: #131926;
-      border-top: 1px solid #232c40;
-      z-index: 40;
-    }
-    input[type="text"], input[type="password"] {
-      flex: 1;
-      min-width: 0;
-      border-radius: 10px;
-      border: 1px solid #303c54;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: #0b0f19;
-      color: #fff;
-    }
-    .btn {
-      border-radius: 10px;
-      border: none;
-      padding: 10px 13px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #2563eb;
-      color: #fff;
-      flex-shrink: 0;
-    }
+        .input-bar { flex-shrink: 0; display: flex; gap: 6px; padding: 10px; background: #131926; border-top: 1px solid #232c40; z-index: 40; }
+    input[type="text"], input[type="password"] { flex: 1; min-width: 0; border-radius: 10px; border: 1px solid #303c54; padding: 10px 12px; font-size: 14px; background: #0b0f19; color: #fff; }
+    .btn { border-radius: 10px; border: none; padding: 10px 13px; font-size: 14px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; flex-shrink: 0; }
     .btn:disabled { opacity: 0.55; }
-    #micBtn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      font-size: 16px;
-      padding: 8px 11px;
-    }
-    #micBtn.listening {
-      background: #dc2626;
-      border-color: #f87171;
-    }
-
-    /* Collapsible Settings Box */
-    details.settings-box {
-      background: #101522;
-      border-top: 1px solid #232c40;
-      padding: 8px 12px;
-      z-index: 40;
-      max-height: 40dvh;
-      overflow-y: auto;
-    }
-    details summary {
-      cursor: pointer;
-      font-size: 13px;
-      color: #7dd3fc;
-      font-weight: 600;
-    }
-    .setting-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .setting-label {
-      font-size: 12px;
-      color: #cbd5e1;
-      min-width: 115px;
-    }
-    input[type="range"] {
-      flex: 1;
-      accent-color: #38bdf8;
-    }
-    .status-text {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .local-upload-label {
-      display: inline-block;
-      background: #0f766e;
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    #micBtn { background: #1e293b; border: 1px solid #334155; font-size: 16px; padding: 8px 11px; }
+    #micBtn.listening { background: #dc2626; border-color: #f87171; }
+    details.settings-box { flex-shrink: 0; background: #101522; border-top: 1px solid #232c40; padding: 8px 12px; z-index: 40; max-height: 40dvh; overflow-y: auto; }
+    details summary { cursor: pointer; font-size: 13px; color: #7dd3fc; font-weight: 600; }
+    .setting-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+    .setting-label { font-size: 12px; color: #cbd5e1; min-width: 110px; }
+    input[type="range"] { flex: 1; accent-color: #38bdf8; }
+    .status-text { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .local-upload-label { display: inline-block; background: #0f766e; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
     input[type="file"] { display: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="title-wrap">
-      <span class="dot"></span>
-      <span>AI Girl Jarvis</span>
-    </div>
+    <div class="title-wrap"><span class="dot"></span><span>AI Girl Jarvis</span></div>
     <div class="header-actions">
-      <button type="button" class="icon-btn" id="voiceToggleBtn" title="Malayalam Voice On/Off">🔊</button>
-      <button type="button" class="icon-btn" id="hideAvatarBtn" title="Photo Show/Hide">Avatar</button>
+      <button type="button" class="icon-btn" id="voiceToggleBtn">🔊</button>
+      <button type="button" class="icon-btn" id="hideAvatarBtn">Avatar</button>
     </div>
   </header>
-
   <div class="dress-bar" id="dressBar"></div>
-
   <div id="chat">
     <div class="msg bot">നമസ്കാരം! എന്റെ ഡ്രസ്സ് മാറ്റാൻ "Maroon kurti ഇടൂ" അല്ലെങ്കിൽ "White top മാറ്റൂ" എന്ന് പറയൂ. എന്തും മലയാളത്തിൽ ചോദിക്കാം!</div>
   </div>
-
-  <!-- Floating AI Girl -->
-  <div id="avatarWrap" title="Drag to move">
-    <div id="avatarStage">
-      <div id="avatarGlow"></div>
-      <canvas id="avatarCanvas"></canvas>
-      <div id="avatarFallback"></div>
-    </div>
-    <div id="avatarBadge">Loading...</div>
-  </div>
-
+  <div id="avatarWrap"><div id="avatarStage"><div id="avatarGlow"></div><canvas id="avatarCanvas"></canvas><div id="avatarFallback"></div></div><div id="avatarBadge">Loading...</div></div>
   <form class="input-bar" id="chatForm">
-    <button type="button" class="btn" id="micBtn" title="Malayalam mic">🎤</button>
+    <button type="button" class="btn" id="micBtn">🎤</button>
     <input id="promptInput" type="text" placeholder="മലയാളത്തിൽ ചോദിക്കൂ..." autocomplete="off" />
     <button type="submit" class="btn" id="sendBtn">Send</button>
   </form>
-
   <details class="settings-box" id="settingsBox">
     <summary>⚙️ Settings &amp; Gemini API Key (തുറക്കാൻ തൊടുക)</summary>
-
-    <div class="setting-row">
-      <input id="apiKeyInput" type="password" placeholder="Gemini API key ഇവിടെ പേസ്റ്റ് ചെയ്യുക" autocomplete="off" />
-      <button type="button" class="btn" id="saveKeyBtn">Save</button>
-      <button type="button" class="icon-btn" id="clearKeyBtn">Clear</button>
-    </div>
+    <div class="setting-row"><input id="apiKeyInput" type="password" placeholder="Gemini API key ഇവിടെ പേസ്റ്റ് ചെയ്യുക" autocomplete="off" /><button type="button" class="btn" id="saveKeyBtn">Save</button><button type="button" class="icon-btn" id="clearKeyBtn">Clear</button></div>
     <div class="status-text" id="keyStatus">Key save ആയിട്ടില്ല.</div>
-
-    <div class="setting-row">
-      <span class="setting-label">AI Model:</span>
-      <input id="modelInput" type="text" value="gemini-2.5-flash" />
-    </div>
-
-    <div class="setting-row">
-      <span class="setting-label">Green Remove:</span>
-      <input id="greenSlider" type="range" min="10" max="95" value="48" />
-      <span id="greenVal" style="font-size:12px;">48</span>
-    </div>
-
-    <div class="setting-row">
-      <span class="setting-label">Avatar Size:</span>
-      <input id="sizeSlider" type="range" min="20" max="50" value="31" />
-      <span id="sizeVal" style="font-size:12px;">31%</span>
-    </div>
-
-    <div class="setting-row">
-      <label class="local-upload-label" for="localPhotoInput">📁 Test Photo (Phone-il ninnum)</label>
-      <input id="localPhotoInput" type="file" accept="image/*" />
-      <button type="button" class="icon-btn" id="resetPosBtn">Reset Position</button>
-    </div>
-    <div class="status-text">Note: GitHub code-il API Key idalle—ee phone app-ile box-il maathram Save cheyyuka.</div>
+    <div class="setting-row"><span class="setting-label">AI Model:</span><input id="modelInput" type="text" value="gemini-2.5-flash" /></div>
+    <div class="setting-row"><span class="setting-label">Green Remove:</span><input id="greenSlider" type="range" min="10" max="95" value="48" /><span id="greenVal" style="font-size:12px;">48</span></div>
+    <div class="setting-row"><span class="setting-label">Avatar Size:</span><input id="sizeSlider" type="range" min="20" max="50" value="31" /><span id="sizeVal" style="font-size:12px;">31%</span></div>
+    <div class="setting-row"><label class="local-upload-label" for="localPhotoInput">📁 Test Photo</label><input id="localPhotoInput" type="file" accept="image/*" /><button type="button" class="icon-btn" id="resetPosBtn">Reset Position</button></div>
+    <div class="status-text">Note: GitHub code-il API Key idalle—ee app-ile box-il maathram Save cheyyuka.</div>
   </details>
 
-  <script>
-    // =========================================================================
-    // 1. OUTFITS LIST (50 dressings vare ithupole thazhe add cheyyaam!)
-    // =========================================================================
-    const OUTFITS = [
-      {
-        id: "dress1",
-        name: "Maroon Kurti",
-        file: "dress1",
-        keywords: ["maroon", "kurti", "traditional", "dress1", "dress 1", "മറൂൺ", "കുർത്തി", "ഒന്നാമത്തെ"]
-      },
-      {
-        id: "dress2",
-        name: "White Top & Jeans",
-        file: "dress2",
-        keywords: ["white", "jeans", "top", "modern", "dress2", "dress 2", "വെള്ള", "വൈറ്റ്", "ജീൻസ്", "രണ്ടാമത്തെ"]
+    <script>
+    window.addEventListener("error", function (e) {
+      var chat = document.getElementById("chat");
+      if (chat) {
+        var d = document.createElement("div");
+        d.className = "msg error";
+        d.textContent = "App error: " + (e.message || "Unknown error");
+        chat.appendChild(d);
       }
-      // Future outfits add cheyyaan thazhe ulla line pole paste cheythaal mathi:
-      // ,{ id: "dress3", name: "Red Saree", file: "dress3", keywords: ["red", "saree", "സാരി", "ചുവപ്പ്", "dress3"] }
+    });
+    var memStore = {};
+    function safeGet(k) { try { var v = window.localStorage.getItem(k); return v !== null ? v : (memStore[k] || ""); } catch (e) { return memStore[k] || ""; } }
+    function safeSet(k, v) { memStore[k] = String(v); try { window.localStorage.setItem(k, v); } catch (e) {} }
+    function safeRemove(k) { delete memStore[k]; try { window.localStorage.removeItem(k); } catch (e) {} }
+    var OUTFITS = [
+      { id: "dress1", name: "Maroon Kurti", file: "dress1", keywords: ["maroon", "kurti", "traditional", "dress1", "dress 1", "മറൂൺ", "കുർത്തി", "ഒന്നാമത്തെ"] },
+      { id: "dress2", name: "White Top & Jeans", file: "dress2", keywords: ["white", "jeans", "top", "modern", "dress2", "dress 2", "വെള്ള", "വൈറ്റ്", "ജീൻസ്", "രണ്ടാമത്തെ"] }
     ];
-
-    const EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG"];
-    const STORAGE_KEY = "gemini_api_key_jarvis";
-    const STORAGE_MODEL = "gemini_model_jarvis";
-    const STORAGE_GREEN = "jarvis_green_strength";
-    const STORAGE_SIZE = "jarvis_avatar_size";
-
-    if (new URLSearchParams(location.search).get("overlay") === "1") {
-      document.body.classList.add("overlay-mode");
-    }
-
-    // Elements
-    const chatEl = document.getElementById("chat");
-    const formEl = document.getElementById("chatForm");
-    const promptEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const micBtn = document.getElementById("micBtn");
-    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
-    const hideAvatarBtn = document.getElementById("hideAvatarBtn");
-    const dressBarEl = document.getElementById("dressBar");
-
-    const avatarWrap = document.getElementById("avatarWrap");
-    const avatarCanvas = document.getElementById("avatarCanvas");
-    const avatarBadge = document.getElementById("avatarBadge");
-    const avatarFallback = document.getElementById("avatarFallback");
-
-    const settingsBox = document.getElementById("settingsBox");
-    const apiKeyEl = document.getElementById("apiKeyInput");
-    const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const clearKeyBtn = document.getElementById("clearKeyBtn");
-    const keyStatusEl = document.getElementById("keyStatus");
-    const modelInput = document.getElementById("modelInput");
-    const greenSlider = document.getElementById("greenSlider");
-    const greenVal = document.getElementById("greenVal");
-    const sizeSlider = document.getElementById("sizeSlider");
-    const sizeVal = document.getElementById("sizeVal");
-    const localPhotoInput = document.getElementById("localPhotoInput");
-    const resetPosBtn = document.getElementById("resetPosBtn");
-
-    // App State
-    let voiceEnabled = true;
-    let currentOutfitId = OUTFITS[0].id;
-    let currentRawImage = null;
-    const resolvedUrls = {};
-    const customDataUrls = {};
-    let loadToken = 0;
-    let chatHistory = [];
-    let talkTimer = null;
-
-    // =========================================================================
-    // 2. DRESS CHIPS & GREEN SCREEN REMOVAL (Chroma-Key Canvas)
-    // =========================================================================
+    var EXTS = [".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG", ".JPEG", ".WEBP"];
+    var KEY_STORE = "gemini_api_key_jarvis", MODEL_STORE = "gemini_model_jarvis", GREEN_STORE = "jarvis_green_strength", SIZE_STORE = "jarvis_avatar_size";
+    try { if (new URLSearchParams(location.search).get("overlay") === "1") document.body.classList.add("overlay-mode"); } catch (e) {}
+    function $(id) { return document.getElementById(id); }
+    var chatEl = $("chat"), formEl = $("chatForm"), promptEl = $("promptInput"), sendBtn = $("sendBtn"), micBtn = $("micBtn");
+    var voiceBtn = $("voiceToggleBtn"), hideBtn = $("hideAvatarBtn"), dressBarEl = $("dressBar");
+    var avatarWrap = $("avatarWrap"), avatarCanvas = $("avatarCanvas"), avatarBadge = $("avatarBadge"), avatarFallback = $("avatarFallback");
+    var settingsBox = $("settingsBox"), apiKeyEl = $("apiKeyInput"), saveKeyBtn = $("saveKeyBtn"), clearKeyBtn = $("clearKeyBtn"), keyStatusEl = $("keyStatus");
+    var modelInput = $("modelInput"), greenSlider = $("greenSlider"), greenVal = $("greenVal"), sizeSlider = $("sizeSlider"), sizeVal = $("sizeVal");
+    var localPhotoInput = $("localPhotoInput"), resetPosBtn = $("resetPosBtn");
+    var voiceEnabled = true, currentOutfitId = OUTFITS[0].id, currentRawImage = null;
+    var resolvedUrls = {}, customDataUrls = {}, loadToken = 0, chatHistory = [], talkTimer = null;
     function buildDressBar() {
       dressBarEl.innerHTML = "";
-      OUTFITS.forEach(o => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "dress-chip" + (o.id === currentOutfitId ? " active" : "");
-        btn.dataset.id = o.id;
-        btn.textContent = o.name;
-        btn.addEventListener("click", () => loadOutfit(o.id));
-        dressBarEl.appendChild(btn);
+      OUTFITS.forEach(function (o) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dress-chip" + (o.id === currentOutfitId ? " active" : "");
+        b.dataset.id = o.id; b.textContent = o.name;
+        b.onclick = function () { loadOutfit(o.id); };
+        dressBarEl.appendChild(b);
       });
     }
-
-    function updateDressChipHighlight() {
-      dressBarEl.querySelectorAll(".dress-chip").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.id === currentOutfitId);
-      });
+    function updateDressHighlight() {
+      dressBarEl.querySelectorAll(".dress-chip").forEach(function (b) { b.classList.toggle("active", b.dataset.id === currentOutfitId); });
     }
-
     function renderChromaKey(img) {
       if (!img) return;
-      const maxW = 720;
-      let w = img.naturalWidth || 1;
-      let h = img.naturalHeight || 1;
-      if (w > maxW) {
-        h = Math.round(h * (maxW / w));
-        w = maxW;
-      }
-      avatarCanvas.width = w;
-      avatarCanvas.height = h;
-      const ctx = avatarCanvas.getContext("2d", { willReadFrequently: true });
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-
+      var w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+      if (w > 720) { h = Math.round(h * (720 / w)); w = 720; }
+      avatarCanvas.width = w; avatarCanvas.height = h;
+      var ctx = avatarCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.clearRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
       try {
-        const frame = ctx.getImageData(0, 0, w, h);
-        const d = frame.data;
-        const sens = Number(greenSlider.value);
-        const hardThresh = 135 - sens * 1.1;
-        const softRange = 42;
-
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const maxRB = r > b ? r : b;
-          const greenDiff = g - maxRB;
-
-          if (greenDiff > hardThresh && g > 55) {
-            const over = greenDiff - hardThresh;
-            if (over >= softRange) {
-              d[i + 3] = 0;
-            } else {
-              d[i + 3] = Math.round(d[i + 3] * (1 - over / softRange));
-            }
-          }
-          // Subtle green spill cleanup around hair & shoulders
-          if (d[i + 3] > 0 && g > maxRB + 12) {
-            d[i + 1] = Math.round(maxRB + (g - maxRB) * 0.25);
-          }
+        var frame = ctx.getImageData(0, 0, w, h), d = frame.data, sens = Number(greenSlider.value), ht = 135 - sens * 1.1;
+        for (var i = 0; i < d.length; i += 4) {
+          var r = d[i], g = d[i + 1], b = d[i + 2], mx = r > b ? r : b, gd = g - mx;
+          if (gd > ht && g > 55) { var ov = gd - ht; d[i + 3] = ov >= 42 ? 0 : Math.round(d[i + 3] * (1 - ov / 42)); }
+          if (d[i + 3] > 0 && g > mx + 12) d[i + 1] = Math.round(mx + (g - mx) * 0.25);
         }
         ctx.putImageData(frame, 0, 0);
-        avatarFallback.style.display = "none";
-        avatarCanvas.style.display = "block";
-      } catch (err) {
-        // file:// security block fallback: show image as-is
-        avatarCanvas.style.display = "block";
-        avatarFallback.style.display = "block";
-        avatarFallback.textContent = "Green remove work cheyyaan GitHub Pages link-il open cheyyuka (allenkil Test Photo use cheyyuka).";
+        avatarFallback.style.display = "none"; avatarCanvas.style.display = "block";
+      } catch (e) {
+        avatarCanvas.style.display = "block"; avatarFallback.style.display = "block";
+        avatarFallback.textContent = "Green remove work cheyyaan GitHub Pages link open cheyyuka (allenkil Test Photo).";
       }
     }
 
-    function tryLoadUrl(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("load failed"));
-        img.src = url;
+          function tryLoadUrl(url) {
+      return new Promise(function (res, rej) {
+        var img = new Image(); img.onload = function () { res(img); }; img.onerror = function () { rej(); }; img.src = url;
       });
     }
-
-    async function loadOutfit(outfitId) {
-      const outfit = OUTFITS.find(o => o.id === outfitId);
-      if (!outfit) return;
-      currentOutfitId = outfit.id;
-      updateDressChipHighlight();
-      avatarBadge.textContent = outfit.name;
-
-      const myToken = ++loadToken;
-      let loadedImg = null;
-
-      if (customDataUrls[outfit.id]) {
-        loadedImg = await tryLoadUrl(customDataUrls[outfit.id]).catch(() => null);
-      } else if (resolvedUrls[outfit.id]) {
-        loadedImg = await tryLoadUrl(resolvedUrls[outfit.id]).catch(() => null);
-      } else {
-        for (const ext of EXTENSIONS) {
-          const candidate = `${outfit.file}${ext}`;
-          const img = await tryLoadUrl(candidate).catch(() => null);
-          if (myToken !== loadToken) return;
-          if (img) {
-            resolvedUrls[outfit.id] = candidate;
-            loadedImg = img;
-            break;
+    function getNames(base) {
+      var list = [base, base.charAt(0).toUpperCase() + base.slice(1)];
+      var m = base.match(/^([a-zA-Z]+)(\d+)$/);
+      if (m) list.push(m[1] + "_" + m[2], m[1] + " " + m[2]);
+      return list;
+    }
+    async function loadOutfit(id) {
+      var o = OUTFITS.find(function (x) { return x.id === id; }); if (!o) return;
+      currentOutfitId = o.id; updateDressHighlight(); avatarBadge.textContent = "Loading " + o.name + "...";
+      var tok = ++loadToken, img = null;
+      if (customDataUrls[o.id]) img = await tryLoadUrl(customDataUrls[o.id]).catch(function () { return null; });
+      else if (resolvedUrls[o.id]) img = await tryLoadUrl(resolvedUrls[o.id]).catch(function () { return null; });
+      else {
+        var names = getNames(o.file);
+        for (var n = 0; n < names.length && !img; n++) {
+          for (var e = 0; e < EXTS.length && !img; e++) {
+            var c = names[n] + EXTS[e], got = await tryLoadUrl(c).catch(function () { return null; });
+            if (tok !== loadToken) return;
+            if (got) { resolvedUrls[o.id] = c; img = got; }
           }
         }
       }
-
-      if (myToken !== loadToken) return;
-
-      if (loadedImg) {
-        currentRawImage = loadedImg;
-        renderChromaKey(loadedImg);
-      } else {
-        avatarCanvas.style.display = "none";
-        avatarFallback.style.display = "block";
-        avatarFallback.textContent = `${outfit.file}.png / .jpg kittiyilla. GitHub-il upload cheythittundo ennu check cheyyuka.`;
+      if (tok !== loadToken) return;
+      if (img) { currentRawImage = img; avatarBadge.textContent = o.name; renderChromaKey(img); }
+      else {
+        avatarCanvas.style.display = "none"; avatarBadge.textContent = "Photo kittiyilla"; avatarFallback.style.display = "block";
+        avatarFallback.textContent = o.file + ".png / .jpg kittiyilla. Settings -> Test Photo thoduka.";
       }
     }
-
-    // =========================================================================
-    // 3. DRAGGABLE AVATAR (Touch & Mouse)
-    // =========================================================================
-    let dragging = false;
-    let startX = 0, startY = 0, boxLeft = 0, boxTop = 0;
-
-    avatarWrap.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      avatarWrap.setPointerCapture(e.pointerId);
-      const rect = avatarWrap.getBoundingClientRect();
-      boxLeft = rect.left;
-      boxTop = rect.top;
-      avatarWrap.style.right = "auto";
-      avatarWrap.style.bottom = "auto";
-      avatarWrap.style.left = boxLeft + "px";
-      avatarWrap.style.top = boxTop + "px";
-      startX = e.clientX;
-      startY = e.clientY;
+    var drag = false, sx = 0, sy = 0, bx = 0, by = 0;
+    avatarWrap.addEventListener("pointerdown", function (e) {
+      drag = true; try { avatarWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      var r = avatarWrap.getBoundingClientRect(); bx = r.left; by = r.top; sx = e.clientX; sy = e.clientY;
+      avatarWrap.style.right = "auto"; avatarWrap.style.bottom = "auto"; avatarWrap.style.left = bx + "px"; avatarWrap.style.top = by + "px";
     });
-
-    avatarWrap.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      const maxX = window.innerWidth - avatarWrap.offsetWidth;
-      const maxY = window.innerHeight - avatarWrap.offsetHeight;
-      const nextLeft = Math.max(0, Math.min(maxX, boxLeft + dx));
-      const nextTop = Math.max(0, Math.min(maxY, boxTop + dy));
-      avatarWrap.style.left = nextLeft + "px";
-      avatarWrap.style.top = nextTop + "px";
+    avatarWrap.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      avatarWrap.style.left = Math.max(0, Math.min(innerWidth - avatarWrap.offsetWidth, bx + e.clientX - sx)) + "px";
+      avatarWrap.style.top = Math.max(0, Math.min(innerHeight - avatarWrap.offsetHeight, by + e.clientY - sy)) + "px";
     });
-
-    avatarWrap.addEventListener("pointerup", () => { dragging = false; });
-    avatarWrap.addEventListener("pointercancel", () => { dragging = false; });
-
-    resetPosBtn.addEventListener("click", () => {
-      avatarWrap.style.left = "auto";
-      avatarWrap.style.top = "auto";
-      avatarWrap.style.right = "8px";
-      avatarWrap.style.bottom = "120px";
-    });
-
-    hideAvatarBtn.addEventListener("click", () => {
-      const hidden = avatarWrap.style.display === "none";
-      avatarWrap.style.display = hidden ? "flex" : "none";
-    });
-
-    // =========================================================================
-    // 4. VOICE (MALAYALAM SPEECH INPUT & OUTPUT)
-    // =========================================================================
-    function setTalkingState(isTalking) {
-      avatarWrap.classList.toggle("talking", isTalking);
-      if (talkTimer) {
-        clearTimeout(talkTimer);
-        talkTimer = null;
-      }
-    }
-
-    function speakMalayalam(text) {
+    avatarWrap.addEventListener("pointerup", function () { drag = false; });
+    avatarWrap.addEventListener("pointercancel", function () { drag = false; });
+    resetPosBtn.onclick = function () { avatarWrap.style.left = "auto"; avatarWrap.style.top = "auto"; avatarWrap.style.right = "8px"; avatarWrap.style.bottom = "120px"; };
+    hideBtn.onclick = function () { avatarWrap.style.display = avatarWrap.style.display === "none" ? "flex" : "none"; };
+    function setTalkingState(on) { avatarWrap.classList.toggle("talking", on); if (talkTimer) { clearTimeout(talkTimer); talkTimer = null; } }
+    function speakMalayalam(t) {
       if (!voiceEnabled || !("speechSynthesis" in window)) return;
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "ml-IN";
-        utter.rate = 0.98;
-        utter.pitch = 1.08;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const mlVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("ml
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(t); u.lang = "ml-IN"; u.rate = 0.98; u.pitch = 1.08;
+        var v = (speechSynthesis.getVoices() || []).find(function (x) { return (x.lang || "").toLowerCase().indexOf("ml") === 0; });
+        if (v) u.voice = v;
+        u.onstart = function () { setTalkingState(true); };
+        u.onend = u.onerror = function () { setTalkingState(false); };
+        setTalkingState(true);
+        talkTimer = setTimeout(function () { setTalkingState(false); }, Math.min(Math.max(t.length * 140, 2500), 25000));
+        speechSynthesis.speak(u);
+      } catch (e) { setTalkingState(false); }
+    }
+    voiceBtn.onclick = function () {
+      voiceEnabled = !voiceEnabled; voiceBtn.textContent = voiceEnabled ? "🔊" : "🔇";
+      if (!voiceEnabled && "speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} setTalkingState(false); }
+    };
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      var rec = new SR(), listening = false; rec.lang = "ml-IN"; rec.interimResults = false;
+      rec.onstart = function () { listening = true; micBtn.classList.add("listening"); };
+      rec.onend = rec.onerror = function () { listening = false; micBtn.classList.remove("listening"); };
+      rec.onresult = function (e) {
+        var tr = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+        if (tr) { promptEl.value = tr; formEl.requestSubmit ? formEl.requestSubmit() : formEl.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }
+      };
+      micBtn.onclick = function () { try { listening ? rec.stop() : rec.start(); } catch (e) {} };
+    } else micBtn.onclick = function () { addMsg("ഈ ബ്രൗസറിൽ വോയ്സ് സപ്പോർട്ടില്ല. ടൈപ്പ് ചെയ്യൂ.", "error"); };
+
+          function addMsg(t, cls) { var d = document.createElement("div"); d.className = "msg " + (cls || "bot"); d.textContent = t; chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; return d; }
+    function updateKeyStatus() {
+      var s = safeGet(KEY_STORE).trim();
+      if (s) { keyStatusEl.textContent = "Key save ആയിട്ടുണ്ട് (" + s.slice(0, 6) + "..." + s.slice(-4) + ")"; settingsBox.open = false; }
+      else { keyStatusEl.textContent = "Key save ആയിട്ടില്ല."; settingsBox.open = true; }
+    }
+    saveKeyBtn.onclick = function () {
+      var k = apiKeyEl.value.trim(); if (!k) { keyStatusEl.textContent = "ശരിയായ API key പേസ്റ്റ് ചെയ്യുക."; return; }
+      safeSet(KEY_STORE, k); apiKeyEl.value = ""; updateKeyStatus(); addMsg("API Key സേവ് ചെയ്തു! ഇനി ചോദ്യം ചോദിക്കൂ.", "bot");
+    };
+    clearKeyBtn.onclick = function () { safeRemove(KEY_STORE); apiKeyEl.value = ""; updateKeyStatus(); };
+    modelInput.onchange = function () { safeSet(MODEL_STORE, modelInput.value.trim() || "gemini-2.5-flash"); };
+    greenSlider.oninput = function () { greenVal.textContent = greenSlider.value; safeSet(GREEN_STORE, greenSlider.value); if (currentRawImage) renderChromaKey(currentRawImage); };
+    function applySize(v) { sizeVal.textContent = v + "%"; avatarWrap.style.height = v + "dvh"; avatarWrap.style.width = Math.min(70, Math.round(v * 1.42)) + "vw"; }
+    sizeSlider.oninput = function () { safeSet(SIZE_STORE, sizeSlider.value); applySize(Number(sizeSlider.value)); };
+    localPhotoInput.onchange = function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var rd = new FileReader(); rd.onload = function () { customDataUrls[currentOutfitId] = rd.result; loadOutfit(currentOutfitId); }; rd.readAsDataURL(f);
+    };
+    function sysPrompt() {
+      return 'You are AI Girl Jarvis, a smart warm female assistant speaking natural Malayalam.\nOutfits:\n' +
+        OUTFITS.map(function (o) { return '- "' + o.id + '": ' + o.name; }).join("\n") +
+        '\nRespond ONLY with valid JSON: {"reply":"answer in Malayalam","outfit":"id_or_empty"}. Set outfit ONLY if user asks to change dress.';
+    }
+    function parseAI(raw, prompt) {
+      var c = raw.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+      try { var p = JSON.parse(c); if (p.reply) return { reply: String(p.reply).trim(), outfit: String(p.outfit || "").trim() }; } catch (e) {}
+      var lw = prompt.toLowerCase(), hit = "";
+      if (/മാറ്റ|ഇടൂ|ഇട്ടു|wear|change|outfit|dress|വസ്ത്രം|ഡ്രസ്സ്/.test(lw)) {
+        OUTFITS.forEach(function (o) { if (!hit && o.keywords.some(function (k) { return lw.indexOf(k.toLowerCase()) !== -1; })) hit = o.id; });
+      }
+      return { reply: c, outfit: hit };
+    }
+    async function findModel(k) {
+      var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(k)); if (!r.ok) return null;
+      var d = await r.json().catch(function () { return {}; });
+      var l = (d.models || []).filter(function (m) { return Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.indexOf("generateContent") !== -1; });
+      var p = l.find(function (m) { return /flash/i.test(m.name) && !/image|tts|audio|embedding|think/i.test(m.name); }) || l[0];
+      return p ? p.name.replace(/^models\//, "") : null;
+    }
+    async function postGen(k, m, contents, j) {
+      var body = { systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: contents };
+      if (j) body.generationConfig = { responseMimeType: "application/json", temperature: 0.7 };
+      var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(k), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      return { res: r, data: await r.json().catch(function () { return {}; }) };
+    }
+    async function callGemini(k, prompt) {
+      var contents = chatHistory.concat([{ role: "user", parts: [{ text: prompt }] }]), m = (modelInput.value || "gemini-2.5-flash").trim();
+      var o = await postGen(k, m, contents, true), err = (o.data && o.data.error && o.data.error.message) || "";
+      if (o.res.status === 400 && /mime|json|response/i.test(err)) o = await postGen(k, m, contents, false);
+      if (o.res.status === 404) {
+        var am = await findModel(k);
+        if (am && am !== m) {
+          m = am; modelInput.value = am; safeSet(MODEL_STORE, am);
+          o = await postGen(k, m, contents, true); err = (o.data && o.data.error && o.data.error.message) || "";
+          if (o.res.status === 400 && /mime|json|response/i.test(err)) o = await postGen(k, m, contents, false);
+        }
+      }
+      if (!o.res.ok) throw new Error(m + " (" + o.res.status + "): " + ((o.data && o.data.error && o.data.error.message) || "Request failed"));
+      var cand = (o.data.candidates || [])[0], parts = (cand && cand.content && cand.content.parts) || [];
+      var txt = parts.map(function (p) { return p.text || ""; }).join("").trim();
+      if (!txt) throw new Error("Empty response from AI.");
+      var parsed = parseAI(txt, prompt);
+      chatHistory.push({ role: "user", parts: [{ text: prompt }] }, { role: "model", parts: [{ text: JSON.stringify(parsed) }] });
+      if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+      return parsed;
+    }
+    formEl.onsubmit = async function (e) {
+      e.preventDefault();
+      var p = promptEl.value.trim(), k = (safeGet(KEY_STORE) || apiKeyEl.value || "").trim();
+      if (!p) return;
+      if (!k) { settingsBox.open = true; addMsg("ആദ്യം Settings തുറന്ന് Gemini API Key Save ചെയ്യുക.", "error"); return; }
+      addMsg(p, "user"); promptEl.value = ""; sendBtn.disabled = true;
+      var msg = addMsg("ചിന്തിക്കുന്നു...", "bot");
+      try {
+        var res = await callGemini(k, p); msg.textContent = res.reply;
+        if (res.outfit && OUTFITS.some(function (x) { return x.id === res.outfit; })) loadOutfit(res.outfit);
+        speakMalayalam(res.reply);
+      } catch (err) { msg.className = "msg error"; msg.textContent = "Error: " + (err.message || String(err)); }
+      finally { sendBtn.disabled = false; }
+    };
+    buildDressBar(); updateKeyStatus();
+    if (safeGet(MODEL_STORE)) modelInput.value = safeGet(MODEL_STORE);
+    if (safeGet(GREEN_STORE)) { greenSlider.value = safeGet(GREEN_STORE); greenVal.textContent = safeGet(GREEN_STORE); }
+    if (safeGet(SIZE_STORE)) { sizeSlider.value = safeGet(SIZE_STORE); applySize(Number(safeGet(SIZE_STORE))); }
+    loadOutfit(OUTFITS[0].id);
+  </script>
+</body>
+</html>
